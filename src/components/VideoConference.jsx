@@ -99,11 +99,14 @@ const VideoConference = React.forwardRef(({
     setThemeLayout(() => ThemeComponent.default);
     setThemeReady(true);
   };
-
+  
   const loadThemeLayout = async (name) => {
-    let layout = async () => import('../themes/' + name + 'Theme.jsx');
-    return await layout();
-  }
+	  const themes = {
+		Default: () => import('../themes/DefaultTheme.jsx'),
+	  };
+	  const loader = themes[name] || themes.Default;
+	  return await loader();
+	};
 
   const setupListeners = () => {
     const eventHandlers = {

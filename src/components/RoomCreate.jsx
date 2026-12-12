@@ -1,6 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useVidus } from '../context/VidusContext';
 import './RoomCreate.css';
+
+const pad = (n) => String(n).padStart(2, '0');
+
+const toLocalInput = (d) =>
+  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+const toUtcIso = (localValue) => {
+  const datetime = new Date(localValue);
+  return isNaN(datetime) ? null : datetime.toISOString();
+};
 
 const RoomCreate = ({ token, onRoomCreated }) => {
   const { webrtc } = useVidus();
@@ -15,33 +25,33 @@ const RoomCreate = ({ token, onRoomCreated }) => {
     authorisable: false,
   });
 
-  React.useEffect(() => {
-    const setRoomStartEndTime = () => {
-      const setDateTimeFormat = (minutes = 0) => {
-        const dateObject = new Date(Date.now());
-        dateObject.setDate(dateObject.getDate() + 2);
-        dateObject.setMinutes(dateObject.getMinutes() + minutes);
-        const dateTime = dateObject.toISOString();
-        return dateTime.substring(0, dateTime.indexOf('T') + 6);
-      };
+  // Stable base time: 2 days from now, computed once
+  const roomMinTime = useMemo(() => {
+    const base = new Date();
+    base.setDate(base.getDate() + 2);
+    return toLocalInput(base);
+  }, []);
 
-      const roomMinTime = setDateTimeFormat();
-      setRoom(prev => ({
-        ...prev,
-        start_time: setDateTimeFormat(1),
-        end_time: setDateTimeFormat(10),
-        expire_time: setDateTimeFormat(48 * 60),
-      }));
+  // Populate defaults once, using local time
+  React.useEffect(() => {
+    const base = new Date();
+    base.setDate(base.getDate() + 2);
+
+    const at = (mins) => {
+      const d = new Date(base.getTime() + mins * 60_000);
+      return toLocalInput(d);
     };
 
-    setRoomStartEndTime();
+    setRoom(prev => ({
+      ...prev,
+      start_time: at(1),
+      end_time: at(10),
+      expire_time: at(48 * 60),
+    }));
   }, []);
 
   const handleChange = (field, value) => {
-    setRoom(prev => ({
-      ...prev,
-      [field]: value
-    }));
+    setRoom(prev => ({ ...prev, [field]: value }));
   };
 
   const createRoom = async (e) => {
@@ -56,31 +66,33 @@ const RoomCreate = ({ token, onRoomCreated }) => {
     setLoading(true);
 
     try {
-      const response = await webrtc.createRoom(room);
+      const payload = {
+        ...room,
+        start_time: toUtcIso(room.start_time),
+        end_time: toUtcIso(room.end_time),
+        expire_time: toUtcIso(room.expire_time),
+      };
+
+      const response = await webrtc.createRoom(payload);
+
       setMessage({
         type: 'success',
-        text: 'Room created successfully! Room Id is: ' + response.room.id
+        text: 'Room created successfully! Room Id is: ' + response.room.id,
       });
       setRoom(prev => ({ ...prev, name: '' }));
+
       if (onRoomCreated) {
         onRoomCreated(response.room);
       }
     } catch (error) {
       setMessage({
         type: 'error',
-        text: 'Error happened! ' + error.message
+        text: 'Error happened! ' + error.message,
       });
     } finally {
       setLoading(false);
     }
   };
-
-  const roomMinTime = React.useMemo(() => {
-    const dateObject = new Date(Date.now());
-    dateObject.setDate(dateObject.getDate() + 2);
-    const dateTime = dateObject.toISOString();
-    return dateTime.substring(0, dateTime.indexOf('T') + 6);
-  }, []);
 
   return (
     <div id="room-register" className="card">
@@ -159,4 +171,3 @@ const RoomCreate = ({ token, onRoomCreated }) => {
 };
 
 export default RoomCreate;
-
