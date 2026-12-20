@@ -16,7 +16,6 @@
       "import": "./dist/vidus-react.es.js",
       "require": "./dist/vidus-react.umd.js"
     },
-    "./style.css": "./dist/style.css",
     "./package.json": "./package.json"
   },
   "files": [
