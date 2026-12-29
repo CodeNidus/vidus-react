@@ -1,11 +1,13 @@
 import React from 'react';
 import { VidusProvider, useVidus } from './context/VidusContext';
 import VCRooms from './components/Rooms';
+import VCRoomsList from './components/RoomsList';
+import VCRoomCreate from './components/RoomCreate';
 import VCRoomJoin from './components/RoomJoin';
 import VCDialog from './helpers/Dialog';
 
 export { VidusProvider, useVidus };
-export { VCRooms, VCRoomJoin, VCDialog };
+export { VCRooms, VCRoomsList, VCRoomCreate, VCRoomJoin, VCDialog };
 
 
 export function VidusCreator(options = {}) {
@@ -31,6 +33,8 @@ export function VidusCreator(options = {}) {
 
 const VidusReact = {
   VCRooms,
+  VCRoomsList,
+  VCRoomCreate,
   VCRoomJoin,
   VCDialog,
   VidusProvider,
