@@ -1,0 +1,143 @@
+.action-status-bar {
+  display: flex;
+  align-items: center;
+  padding: 6px 16px;
+  background: #F8FAFC;
+  border-bottom: 1px solid #E2E8F0;
+  min-height: 44px;
+  flex-wrap: wrap;
+
+  .status-items {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .separator {
+    color: #CBD5E1;
+    padding: 0 4px;
+    user-select: none;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+
+    &.badge-green {
+      background: #F0FDF4;
+      color: #16A34A;
+      border: 1px solid #86EFAC;
+    }
+    &.badge-red {
+      background: #FEF2F2;
+      color: #DC2626;
+      border: 1px solid #FCA5A5;
+    }
+    &.badge-yellow {
+      background: #FEFCE8;
+      color: #CA8A04;
+      border: 1px solid #FDE047;
+    }
+    &.badge-blue {
+      background: #EFF6FF;
+      color: #2563EB;
+      border: 1px solid #93C5FD;
+    }
+    &.badge-gray {
+      background: #F1F5F9;
+      color: #475569;
+      border: 1px solid #CBD5E1;
+    }
+    &.badge-purple {
+      background: #F5F3FF;
+      color: #7C3AED;
+      border: 1px solid #C4B5FD;
+    }
+
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .badge-count {
+      background: rgba(0, 0, 0, 0.1);
+      padding: 0 6px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+  }
+
+  .status-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 14px;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+
+    &.btn-green {
+      background: #22C55E;
+      color: white;
+      &:hover { background: #16A34A; }
+    }
+    &.btn-red {
+      background: #EF4444;
+      color: white;
+      &:hover { background: #DC2626; }
+    }
+    &.btn-blue {
+      background: #3B82F6;
+      color: white;
+      &:hover { background: #2563EB; }
+    }
+    &.btn-gray {
+      background: #F1F5F9;
+      color: #475569;
+      &:hover { background: #E2E8F0; }
+    }
+    &.btn-yellow {
+      background: #FACC15;
+      color: #854D0E;
+      &:hover { background: #EAB308; }
+    }
+
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    &:active {
+      transform: translateY(0);
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .action-status-bar {
+    padding: 4px 8px;
+    min-height: 36px;
+
+    .status-badge {
+      font-size: 12px;
+      padding: 3px 10px;
+    }
+    .status-btn {
+      font-size: 12px;
+      padding: 4px 10px;
+    }
+  }
+}

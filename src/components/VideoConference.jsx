@@ -10,7 +10,8 @@ import CanvasModule from '../modules/CanvasModule';
 import ShareScreenModule from '../modules/ShareScreenModule';
 import RecordScreenModule from '../modules/RecordScreenModule';
 import CommandsDeckModule from '../modules/CommandsDeckModule';
-import '../assets/css/DefaultThemeStyle.css';
+import ActionStatusBar from '../modules/ActionStatusBarModule';
+import '../assets/css/DefaultThemeStyle.scss';
 import './VideoConference.css';
 
 import { createProxyArray, createProxyObject } from '../helpers/Proxy';
@@ -37,10 +38,6 @@ const VideoConference = React.forwardRef(({
   const [isReady, setIsReady] = useState(false);
   const [roomIsValid, setRoomIsValid] = useState(true);
 
-  /*const [userSettings, setUserSettings] = useState({
-    isCreator: false,
-    share: false,
-  });/*/
   const [ThemeLayout, setThemeLayout] = useState(null);
   const modulesRef = useRef({});
   const eventsRef = useRef(new Map());
@@ -162,11 +159,11 @@ const VideoConference = React.forwardRef(({
       return;
     }
 
+    userSettingsObject.name = name;
     userSettingsObject.isCreator = false;
     userSettingsObject.share = false;
     userSettingsObject.camDisable = camDisable;
     userSettingsObject.micDisable = micDisable;
-
 
     webrtc.setup({
       options: {
@@ -293,6 +290,9 @@ const VideoConference = React.forwardRef(({
   }
 
   const themeChildren = {
+    statusBar: (
+        <ActionStatusBar />
+    ),
     modules: (
       <>
         <ChatModule

@@ -1,6 +1,7 @@
 #canvas-module {
   position: relative !important;
   z-index: 1000;
+  height: stretch;
 }
 
 #canvas-module #canvas-module-area {
@@ -9,7 +10,7 @@
   border: 1px solid #333;
   border-radius: 15px;
   overflow: hidden;
-  height: 250px;
+  height: stretch;
 }
 
 #canvas-module #canvas-module-area #canvas-module-actions-dock {

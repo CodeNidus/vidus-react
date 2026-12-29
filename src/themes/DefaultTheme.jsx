@@ -146,6 +146,9 @@ const DefaultTheme = ({ connections, userSettings, children }) => {
     <div>
       {children.actions}
       <div id="video-meeting">
+        <div id="status-bar-container">
+          {children.statusBar}
+        </div>
         <div
           id="video-conference-room"
           className={`${canvasEnabled ? 'with-canvas' : ''} ${screenShareEnabled ? 'with-screen-share' : ''}`}
