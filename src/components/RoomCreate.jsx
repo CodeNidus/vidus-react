@@ -18,7 +18,7 @@ const RoomCreate = ({ token, onRoomCreated }) => {
   const [message, setMessage] = useState({ text: null, type: 'success' });
   const [room, setRoom] = useState({
     name: '',
-    moderator: 'moderator',
+    moderator: '',
     start_time: '',
     end_time: '',
     expire_time: '',
@@ -46,19 +46,24 @@ const RoomCreate = ({ token, onRoomCreated }) => {
       ...prev,
       start_time: at(1),
       end_time: at(10),
-      expire_time: at(48 * 60),
+      expire_time: at(10),
     }));
   }, []);
 
   const handleChange = (field, value) => {
-    setRoom(prev => ({ ...prev, [field]: value }));
+    setRoom(prev => ({
+      ...prev,
+      [field]: value,
+      // The expire time follows the end time. It can still be changed afterwards.
+      ...(field === 'end_time' && { expire_time: value }),
+    }));
   };
 
   const createRoom = async (e) => {
     e.preventDefault();
     setMessage({ text: null, type: 'success' });
 
-    if (!room.name || !room.moderator || !room.start_time || !room.end_time || !room.expire_time) {
+    if (!room.name || !room.start_time || !room.end_time || !room.expire_time) {
       setMessage({ type: 'error', text: 'Please fill all required fields.' });
       return false;
     }
@@ -68,6 +73,8 @@ const RoomCreate = ({ token, onRoomCreated }) => {
     try {
       const payload = {
         ...room,
+        // The API requires a moderator name, so an empty field sends the default.
+        moderator: room.moderator.trim() || 'moderator',
         start_time: toUtcIso(room.start_time),
         end_time: toUtcIso(room.end_time),
         expire_time: toUtcIso(room.expire_time),
@@ -98,63 +105,75 @@ const RoomCreate = ({ token, onRoomCreated }) => {
     <div id="room-register" className="card">
       <h2>Create Room</h2>
       <form onSubmit={createRoom}>
-        <div className="text-field">
-          <label>Room Name</label>
-          <input
-            type="text"
-            value={room.name}
-            onChange={(e) => handleChange('name', e.target.value)}
-          />
-        </div>
-        <div className="text-field">
-          <label>Moderator</label>
-          <input
-            type="text"
-            value={room.moderator}
-            onChange={(e) => handleChange('moderator', e.target.value)}
-          />
-        </div>
-        <div className="text-field">
-          <label>Start Time</label>
-          <input
-            type="datetime-local"
-            value={room.start_time}
-            min={roomMinTime}
-            onChange={(e) => handleChange('start_time', e.target.value)}
-          />
-        </div>
-        <div className="text-field">
-          <label>End Time</label>
-          <input
-            type="datetime-local"
-            value={room.end_time}
-            min={room.start_time}
-            onChange={(e) => handleChange('end_time', e.target.value)}
-          />
-        </div>
-        <div className="text-field">
-          <label>Expire Time</label>
-          <input
-            type="datetime-local"
-            value={room.expire_time}
-            min={room.end_time}
-            onChange={(e) => handleChange('expire_time', e.target.value)}
-          />
-        </div>
-        <div>
-          <label className="text-bold">Authorisable</label>
-          <label className="switch mx-2">
+        <div className="room-form-grid">
+          <div className="text-field">
+            <label htmlFor="room-name">
+              Room Name <span className="required-mark" aria-hidden="true">*</span>
+            </label>
             <input
-              type="checkbox"
-              checked={room.authorisable}
-              onChange={(e) => handleChange('authorisable', e.target.checked)}
+              id="room-name"
+              type="text"
+              required
+              value={room.name}
+              onChange={(e) => handleChange('name', e.target.value)}
             />
-            <span className="slider"></span>
-          </label>
+          </div>
+          <div className="text-field">
+            <label htmlFor="room-moderator">Moderator</label>
+            <input
+              id="room-moderator"
+              type="text"
+              placeholder="Who hosts the meeting? (optional)"
+              value={room.moderator}
+              onChange={(e) => handleChange('moderator', e.target.value)}
+            />
+          </div>
+          <div className="text-field">
+            <label htmlFor="room-start">Start Time</label>
+            <input
+              id="room-start"
+              type="datetime-local"
+              value={room.start_time}
+              min={roomMinTime}
+              onChange={(e) => handleChange('start_time', e.target.value)}
+            />
+          </div>
+          <div className="text-field">
+            <label htmlFor="room-end">End Time</label>
+            <input
+              id="room-end"
+              type="datetime-local"
+              value={room.end_time}
+              min={room.start_time}
+              onChange={(e) => handleChange('end_time', e.target.value)}
+            />
+          </div>
+          <div className="text-field">
+            <label htmlFor="room-expire">Expire Time</label>
+            <input
+              id="room-expire"
+              type="datetime-local"
+              value={room.expire_time}
+              min={room.end_time}
+              onChange={(e) => handleChange('expire_time', e.target.value)}
+            />
+          </div>
+          <div className="room-form-switch">
+            <span className="text-bold">Authorisable</span>
+            <label className="switch">
+              <input
+                type="checkbox"
+                aria-label="Authorisable"
+                checked={room.authorisable}
+                onChange={(e) => handleChange('authorisable', e.target.checked)}
+              />
+              <span className="slider"></span>
+            </label>
+          </div>
         </div>
-        <div>
+        <div className="room-form-actions">
           {!loading ? (
-            <input type="submit" className="btn btn-block" value="Create Room" />
+            <input type="submit" className="btn" value="Create Room" />
           ) : (
             <span>Please wait ...</span>
           )}
