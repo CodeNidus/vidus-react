@@ -94,7 +94,9 @@ const RoomCreate = ({ token, onRoomCreated }) => {
     } catch (error) {
       setMessage({
         type: 'error',
-        text: 'Error happened! ' + error.message,
+        text: error.response?.status === 403
+            ? "You don't have permission to create rooms."
+            : 'Error happened! ' + error.message,
       });
     } finally {
       setLoading(false);
