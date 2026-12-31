@@ -1,23 +1,54 @@
 #room-register {
-  width: 380px;
+  box-sizing: border-box;
   display: inline-block;
-  padding: 20px 50px;
+  width: 100%;
+  max-width: 620px;
+  padding: 24px;
+}
+
+#room-register h2 {
+  margin-top: 0;
+}
+
+/* Two columns when there is room, one when there isn't. */
+#room-register .room-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  align-items: end;
+}
+
+#room-register .text-field input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+}
+
+#room-register .required-mark {
+  color: #dc2626;
+}
+
+#room-register .room-form-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 42px;
+}
+
+#room-register .room-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+#room-register .error,
+#room-register .success {
+  margin-top: 16px;
 }
 
 @media (max-width: 768px) {
   #room-register {
-    width: unset;
     margin: 0 0 50px 0;
   }
 }
-
-@media (max-width: 480px) {
-  #room-register {
-    padding: 20px;
-  }
-}
-
-#room-register div {
-  margin-bottom: 20px;
-}
-
