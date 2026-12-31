@@ -43,3 +43,7 @@
     width: 20px;
   }
 }
+#rooms-list .rooms-list-table .error {
+  color: red;
+  margin-top: 15px;
+}

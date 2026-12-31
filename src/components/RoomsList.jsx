@@ -2,12 +2,14 @@ import React, { useState, forwardRef, useImperativeHandle } from 'react';
 import { useVidus } from '../context/VidusContext';
 import './RoomsList.css';
 import Icon from '../helpers/Icon';
+import roomLink from '../helpers/roomLink';
 
 const RoomsList = forwardRef(({ token, onRoomSelected }, ref) => {
   const { webrtc } = useVidus();
   const [loading, setLoading] = useState(false);
   const [showRooms, setShowRooms] = useState(false);
   const [rooms, setRooms] = useState([]);
+  const [error, setError] = useState(null);
 
   const canShare = typeof navigator !== 'undefined' && navigator.share;
 
@@ -15,11 +17,16 @@ const RoomsList = forwardRef(({ token, onRoomSelected }, ref) => {
     if (loading) return;
 
     setLoading(true);
+    setError(null);
     try {
       const response = await webrtc.getRoomsList();
       setRooms(response.rooms || []);
       setShowRooms(true);
     } catch (error) {
+      setShowRooms(false);
+      setError(error.response?.status === 403
+          ? "You don't have permission to list rooms."
+          : 'Could not load the rooms list. Please try again.');
       if (webrtc.configs.debug) {
         console.error('Failed to get rooms list:', error);
       }
@@ -36,8 +43,7 @@ const RoomsList = forwardRef(({ token, onRoomSelected }, ref) => {
 
   const copyToClipboard = async (room, e) => {
     e.stopPropagation();
-    const baseurl = window.location.origin + window.location.pathname;
-    const roomPath = baseurl + '?room_id=' + room._id;
+    const roomPath = roomLink(room._id);
 
     try {
       setRooms(prevRooms =>
@@ -68,8 +74,7 @@ const RoomsList = forwardRef(({ token, onRoomSelected }, ref) => {
 
   const shareRoom = async (room, e) => {
     e.stopPropagation();
-    const baseurl = window.location.origin + window.location.pathname;
-    const roomPath = baseurl + '?room_id=' + room._id;
+    const roomPath = roomLink(room._id);
 
     try {
       await navigator.share({
@@ -100,6 +105,7 @@ const RoomsList = forwardRef(({ token, onRoomSelected }, ref) => {
         >
           {loading ? 'Please Wait ...' : 'Get Rooms List'}
         </button>
+        {error && <div className="error" role="alert">{error}</div>}
         <div>
           {showRooms && !loading && (
             <table>
