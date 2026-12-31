@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useVidus } from '../context/VidusContext';
+import RoomShare from './RoomShare';
 import './RoomCreate.css';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -16,6 +17,7 @@ const RoomCreate = ({ token, onRoomCreated }) => {
   const { webrtc } = useVidus();
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState({ text: null, type: 'success' });
+  const [createdRoomId, setCreatedRoomId] = useState(null);
   const [room, setRoom] = useState({
     name: '',
     moderator: '',
@@ -62,6 +64,7 @@ const RoomCreate = ({ token, onRoomCreated }) => {
   const createRoom = async (e) => {
     e.preventDefault();
     setMessage({ text: null, type: 'success' });
+    setCreatedRoomId(null);
 
     if (!room.name || !room.start_time || !room.end_time || !room.expire_time) {
       setMessage({ type: 'error', text: 'Please fill all required fields.' });
@@ -82,10 +85,7 @@ const RoomCreate = ({ token, onRoomCreated }) => {
 
       const response = await webrtc.createRoom(payload);
 
-      setMessage({
-        type: 'success',
-        text: 'Room created successfully! Room Id is: ' + response.room.id,
-      });
+      setCreatedRoomId(response.room.id);
       setRoom(prev => ({ ...prev, name: '' }));
 
       if (onRoomCreated) {
@@ -181,6 +181,8 @@ const RoomCreate = ({ token, onRoomCreated }) => {
           )}
         </div>
       </form>
+
+      {createdRoomId && <RoomShare key={createdRoomId} roomId={createdRoomId} />}
 
       {message.text && (
         <div className={message.type}>
