@@ -3,7 +3,12 @@ import react from '@vitejs/plugin-react'
 import { resolve } from 'path'
 import cssInjectedByJsPlugin from 'vite-plugin-css-injected-by-js'
 
-export default defineConfig({
+// `vite build --mode webm` makes the "vidus-react/webm" build: the same code on top of
+// "vidus-core/webm", which records in WebM and has no ffmpeg.
+export default defineConfig(({ mode }) => {
+  const webm = mode === 'webm'
+
+  return {
   base: './',
   plugins: [
     react(),
@@ -20,12 +25,13 @@ export default defineConfig({
     lib: {
       entry: resolve(__dirname, 'src/index.jsx'),
       name: 'VidusReact',
-      fileName: (format) => `vidus-react.${format}.js`,
+      fileName: (format) => `vidus-react.${webm ? 'webm.' : ''}${format}.js`,
       formats: ['es', 'umd']
     },
     cssCodeSplit: true,
     outDir: 'dist',
-    emptyOutDir: true,
+    // The second build must keep the files of the first.
+    emptyOutDir: !webm,
     sourcemap: true,
 
     rollupOptions: {
@@ -42,6 +48,7 @@ export default defineConfig({
       ],
       output: {
         inlineDynamicImports: true,
+        paths: webm ? { 'vidus-core': 'vidus-core/webm' } : {},
         globals: {
           react: 'React',
           'react-dom': 'ReactDOM',
@@ -60,5 +67,7 @@ export default defineConfig({
         }
       }
     }
+  }
+
   }
 })
