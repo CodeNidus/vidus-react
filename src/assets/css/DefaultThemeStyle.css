@@ -622,6 +622,9 @@ ul.list-items li:hover {
 #video-conference {
     position: fixed;
     left: 0;
+    /* Above the host page's own content, but below bars such as the WordPress admin bar. */
+    z-index: 9999;
+    background: var(--white);
     width: 100%;
     height: calc(100vh - 100px);
 }
