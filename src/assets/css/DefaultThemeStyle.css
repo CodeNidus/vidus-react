@@ -621,6 +621,7 @@ ul.list-items li:hover {
 
 #video-conference {
     position: fixed;
+    left: 0;
     width: 100%;
     height: calc(100vh - 100px);
 }
